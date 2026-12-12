@@ -4,6 +4,14 @@
   "description": "Read-only observer subagent plus a dedicated sidekick panel for DeepSeek Harness: short, evidence-based answers about what the session is doing and what to do next.",
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fubaobei73-tech/dsh-advisor.git"
+  },
+  "homepage": "https://github.com/fubaobei73-tech/dsh-advisor#readme",
+  "bugs": {
+    "url": "https://github.com/fubaobei73-tech/dsh-advisor/issues"
+  },
   "keywords": [
     "dsh",
     "deepseek-harness",
