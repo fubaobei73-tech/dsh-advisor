@@ -1,148 +1,148 @@
-# dsh-advisor
+# dsh-advisor · 副驾
 
-**A read-only observer for your DSH session.** It runs a separate subagent that watches the main session and answers, in seconds and with evidence: where the work stands, whether something looks wrong, and what to do next — without joining the work, interrupting it, or spending the main conversation's tokens.
+**给你的 DSH 会话配一个只读观察员。** 它另起一个独立的子代理，盯着主会话的进展，用很短的时间给出有依据的回答：任务走到哪一步、有没有问题、下一步该干什么——同时不参与、不打断、不花主会话的 token。
 
-English · [中文](README.zh.md)
+[English](README.en.md) · 中文
 
 ```
-Above the composer:  ◇ Sidekick   read-only observer      standing by      Ask  ⌃
-Expanded:            ┌────────────────────────────────────────────────────────┐
-                     │ What's happening   What's next   Any problems   Big picture │
-                     │ You:    where is it stuck?                              │
-                     │ Advisor: build is red — type-check failed at …          │
-                     │          — Sidekick · 2.4s · 812 tok                    │
-                     └────────────────────────────────────────────────────────┘
+输入框上方：  ◇ 副驾   只读观察顾问        随时待命          问一句  ⌃
+展开后：      ┌────────────────────────────────────────────────────┐
+              │ 现在在做什么  下一步建议  有问题吗  总体看法       │
+              │ 你：现在卡在哪？                                    │
+              │ 副驾：构建红了，卡在类型检查……                       │
+              │       — 副驾 · 2.4s · 812 tok                      │
+              └────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Why
+## 它解决什么问题
 
-Midway through a long task, the three questions that matter most are: **where are we, is this direction sound, and what should happen next.** Asking the main agent pollutes its context and interrupts its flow; reading the tool calls yourself is slow.
+长任务跑到一半，你最想知道的往往是三件事：**现在到哪了、这个方向对不对、下一步干什么**。去问主代理会污染它的上下文、打断它的节奏；自己翻工具调用又太慢。
 
-dsh-advisor splits that off: a separate subagent reads one **machine-built digest** of the session, answers briefly, and goes back to sleep. The main conversation is untouched.
+dsh-advisor 把这件事拆出来：一段独立的子代理只读一份**机器生成的会话摘要**，回答完就结束，主会话完全不受影响。
 
-## Features
+## 特性
 
-- **Zero interference.** The subagent is started with `delivery: 'caller'`, so its completion notice never reaches the main session. It never injects context, never touches the prompt, and costs the main conversation **0 model tokens**.
-- **Read-only by construction.** Every tool is removed from the child; the single remaining tool, `advisor_brief`, returns the digest. A tool guard backstops it, so it cannot read or write files, run commands, message the main agent, or delegate further.
-- **Fast and cheap.** The digest is bounded (goal, recent turns, tool calls, failures, todos, touched files, usage), and the answer contract is "one verdict line + at most three bullets". Typical round trip: a few seconds.
-- **Two ways in.** A Sidekick panel above the composer (quick actions + free-form questions), and the session header's built-in subagent catalog, where the same observer opens as its own conversation.
-- **Cost is visible.** Every answer ends with `— Sidekick · 2.4s · 812 tok`.
-- **Configurable.** Model, reasoning effort, digest budget, timeout, and extra allowed tools.
+- **零干扰**：子代理的完成通知不会回到主会话，从不向主会话注入上下文，主会话的模型 token 消耗为 **0**。
+- **只读**：子代理的工具被全量移除，只保留一个 `advisor_brief`（返回摘要），并有守卫兜底；它不能读写文件、跑命令、给主代理发消息或再生子代理。
+- **快而省**：摘要是有界的（目标、最近若干轮、工具调用、失败、待办、改动文件、用量），回答被约束成"一句话结论 + 最多三条要点"，默认 4 秒级返回。
+- **两个入口**：输入框上方的「副驾」面板（快捷提问 + 自由提问），以及会话头部内置子代理目录里的独立对话。
+- **原文可查**：每条回答带 `— 副驾 · 2.4s · 812 tok` 脚注，开销一目了然。
+- **可调**：模型、推理强度、摘要预算、超时、额外放行的工具，都可以在 profile 里覆盖。
 
-## Requirements
+## 环境要求
 
-- A DeepSeek Harness with the Web GUI (Desktop build or `dsh web`).
-- The bundled in-process subagent backend (`@deepseek-ai/dsh-subagent-spawn-in-process`, provider name `spawn`) — shipped with DSH and active by default.
+- 一个带 Web GUI 的 DeepSeek Harness（Desktop 版或 `dsh web`）。
+- 默认使用内置的进程内子代理后端（`@deepseek-ai/dsh-subagent-spawn-in-process`，提供者名 `spawn`）；插件行会随依赖自动激活。
 
-## Install
+## 安装
 
-**Through Plugin Manager (recommended)**
+**方式一：插件管理（推荐）**
 
-1. Open **Settings → Plugins** and choose **Add plugin**, pointing at this repository directory.
-2. Confirm the **Sidekick / 副驾** row appears and is enabled.
-3. Return to a session; the Sidekick bar appears above the message input. If not, reload the page once.
+1. 打开 **设置 → 插件**（Plugins），选择 **添加插件 / Add plugin**，指向本仓库目录。
+2. 在插件列表里确认出现 **副驾** 一行并已启用。
+3. 回到会话，输入框上方会出现「副驾」条。没有的话刷新一次页面。
 
-**Programmatically**
+**方式二：程序化安装**
 
-From a session that has the `plugin_manager` tool, pass this repository's absolute path to `install_bundle`. Installation adds the package to the profile and selects it as a bundle, so it survives restarts.
+在有 `plugin_manager` 工具的会话里，把仓库的绝对路径传给 `install_bundle`。安装会把本包加入 profile 依赖并登记为 bundle，重启后依然生效。
 
-## Usage
+## 使用
 
-### The panel
+### 面板
 
-- Click the Sidekick bar to expand. Four quick actions: **What's happening**, **What's next**, **Any problems**, **Big picture**.
-- Free-form questions are allowed: `Enter` sends, `Shift+Enter` inserts a newline.
-- Panel state is kept per session in page memory, so switching sessions or remounting does not lose the conversation.
+- 点「副驾」条展开；四个快捷按钮：**现在在做什么 / 下一步建议 / 有问题吗 / 总体看法**。
+- 也可以自由输入，`Enter` 发送，`Shift+Enter` 换行。
+- 面板状态按会话保存在页面内存里，切会话或重挂载不会丢。
 
-### Slash commands
+### 斜杠命令
 
-| Command | Effect |
+| 命令 | 作用 |
 |---|---|
-| `/advisor <question>` | Ask the sidekick (empty = status + next step) |
-| `/advisor ask <question>` | Same, explicitly marked as a question so it can never be parsed as a subcommand |
-| `/advisor status` | Report whether the observer is running |
-| `/advisor reset` | Drop the current observer; the next question starts a fresh one |
-| `/advisor stop` | Close it and release the subagent slot |
+| `/advisor <问题>` | 问副驾（留空 = 现状 + 下一步） |
+| `/advisor ask <问题>` | 同上，显式标记为问题，绝不会被当成子命令 |
+| `/advisor status` | 查看子代理是否已就位 |
+| `/advisor reset` | 丢弃当前观察子代理，下一个问题重新创建 |
+| `/advisor stop` | 关闭（释放子代理槽位） |
 
-### The subagent catalog
+### 内置子代理目录
 
-The same observer appears in the session header's subagent count. Open it there to continue the conversation in DSH's own subagent session view.
+同一个子代理会出现在会话头部的子代理计数里，点开可以像独立会话一样继续对话（走 DSH 自带的子代理会话界面）。
 
-## Configuration
+## 配置
 
-Override the `advisor` row's `config` in your profile's `cordis.patch.yml` (user-layer config survives upgrades):
+在 profile 的 `cordis.patch.yml` 里覆盖 `advisor` 行的 `config` 即可（用户层配置在升级后仍保留）：
 
 ```yaml
 - id: advisor
   name: dsh-advisor
   config:
-    model: deepseek-chat        # optional: use a cheaper model
+    model: deepseek-chat        # 可选：换更便宜的模型
     reasoningEffort: low
-    briefChars: 4500            # total digest budget, characters
-    briefEvents: 400            # trailing session events scanned for the digest
-    answerTimeoutMs: 120000     # how long to wait for an answer
-    recentActions: 14           # recent tool calls listed in the digest
-    maxAnswerChars: 3000        # cap on the returned answer text
-    extraTools: []              # additional tool names the observer may keep
-    provider: spawn             # subagent backend
-    label: 'Sidekick 副驾'      # name shown in the subagent catalog
+    briefChars: 4500            # 摘要总字数上限
+    briefEvents: 400            # 摘要扫描的尾部事件数
+    answerTimeoutMs: 120000     # 等待回答的超时
+    recentActions: 14           # 摘要里列出的最近工具调用数
+    maxAnswerChars: 3000        # 回答长度上限
+    extraTools: []              # 额外放行给副驾的工具名
+    provider: spawn             # 子代理后端
+    label: 'Sidekick 副驾'      # 内置目录里显示的名字
 ```
 
-## How it works
+## 它是怎么工作的
 
 ```
-┌─ main session (yours) ─────────────────────────────────────┐
-│  /advisor ask …            ← Client panel or command        │
-│         │                                                   │
-│         ▼  commands.execute (Remote; no model message)      │
-│  Host half: ensure observer → send question → await turn/end│
-│         │                                                   │
-│         ├──► observer child session (read-only)             │
-│         │      · tools: advisor_brief only                  │
-│         │      · prompt: role + answer contract             │
-│         │      · reads: bounded digest of the main session  │
-│         │      ◄── one verdict + ≤3 bullets                 │
-│         ▼                                                   │
-│  command result text (with elapsed/token footer) → panel    │
-└─────────────────────────────────────────────────────────────┘
+┌─ 主会话（你的会话） ────────────────────────────────┐
+│  /advisor ask …            ← Client 面板/命令        │
+│         │                                            │
+│         ▼  commands.execute（Remote，不产生模型消息） │
+│  Host 半边：确保子代理存在 → 发问题 → 等 turn/end      │
+│         │                                            │
+│         ├──► 子代理会话（只读观察员）                 │
+│         │      · 工具：仅 advisor_brief               │
+│         │      · 系统提示：角色 + 回答契约            │
+│         │      · 读：主会话有界摘要                   │
+│         │      ◄── 一句话结论 + ≤3 条要点              │
+│         ▼                                            │
+│  命令结果文本（含耗时/token 脚注）→ Client 面板渲染     │
+└──────────────────────────────────────────────────────┘
 ```
 
-- **Host half** (`index.js`): on first use it creates the child with `subagents.startActivation` and `delivery: 'caller'` (no completion notice back); in its `agent/created` listener it installs — on that agent only — the role prompt section, the single tool, the tool restriction, and the guard. Later questions continue the same durable child session via `followup`, or a cold `sendMessage` resume. Answers are captured from the child's `session/event` stream at `turn/end`.
-- **Client half** (`client.js`): a hand-written browser bundle with no build step. It registers into `conversation.input.dock`, calls the Host through `ctx.remote.commands.execute()`, and splits the returned text into body and metadata footer. All copy comes from a registered locale namespace, with a navigator-language fallback.
-- **The digest** (`advisor_brief`): deterministic code that folds the main session log into a bounded text: goal, latest user/assistant messages, recent tool calls and failures, the todo list, touched files, repeated identical calls (possible loop), the last turn's end reason, and token usage.
+- **Host 半边**（`index.js`）：在第一次提问时用 `subagents.startActivation` 以 `delivery: 'caller'` 创建子代理（没有回传通知）；在 `agent/created` 里给**这个**子代理注册提示词段、唯一工具、工具限制与守卫；之后每次提问通过 `followup` 或冷恢复 `sendMessage` 续用同一个子代理会话；用 `session/event` 监听子代理的 `turn/end` 拿到回答。
+- **Client 半边**（`client.js`）：一个无构建步骤的普通浏览器 bundle，向 `conversation.input.dock` 注册面板，通过 `ctx.remote.commands.execute()` 调用 Host 命令，把返回文本拆成正文与脚注。
+- **摘要**（`advisor_brief` 工具）：纯确定性代码从主会话日志抽取——目标、最近用户/助手消息、最近工具调用与失败、待办列表、改动文件、重复调用（疑似死循环）、最后 turn 结束原因、用量。
 
-The main session log gains only **log-only** records that never enter model context: `command/run`/`command/done` for the command, and `subagent/catalog` for the observer.
+主会话日志里只会留下两类 **log-only**（不进模型上下文）的记录：命令的 `command/run`/`command/done`，以及子代理目录的 `subagent/catalog`。
 
-## Limitations
+## 已知限制
 
-- Each question costs roughly 5–15k tokens on the observer's own usage (the first one is highest, because the child inherits the main session's system prompt).
-- It sees only the bounded digest, not the full transcript, so detail outside that window can be missed. It is an advisor, not a debugger.
-- It is advisory only: it cannot act for you.
-- It starts on first use, not automatically for every session.
-- It needs the in-process subagent backend and the Web GUI; a headless CLI-only deployment has no panel.
+- 每次提问约 5–15k token，记在副驾自己的用量上（首个问题最高，因为继承了主会话的系统提示词）。
+- 它只看得到有界摘要，窗口之外的细节会漏；它不是调试器，也不读完整对话。
+- 只给建议，不能替你执行任何操作。
+- 首次使用时才启动，不会为每个会话自动运行。
+- 依赖内置子代理后端；纯 CLI/无 Web GUI 的部署没有面板。
 
-## Development
+## 开发
 
-- No build step and no runtime dependencies. `index.js` is an ESM Host plugin; `client.js` is a `window.__ModuleLoader__.load({ id, factory })` bundle that may only `require('react')`.
-- **The `id` in `client.js` must equal the `name` in `package.json`**, or the page will not mount it.
-- After editing: toggle the plugin row (disable, then enable) so the Host reloads; the Client half remounts as the module graph updates.
-- Syntax check: `node --check index.js` and `node --check client.js`.
+- 无构建步骤、无运行时依赖：`index.js` 是 ESM Host 插件，`client.js` 是 `window.__ModuleLoader__.load({ id, factory })` 形式的手写浏览器 bundle（只 `require('react')`）。
+- **`client.js` 的 `id` 必须等于 `package.json` 的 `name`**，否则页面不会挂载它。
+- 改代码后：重载插件行（禁用再启用）让 Host 重新加载；Client 侧会随模块图更新重新挂载。
+- 语法检查：`node --check index.js`、`node --check client.js`。
 
 ```
-index.js          Host half: observer lifecycle, digest, /advisor command
-client.js         Client half: the panel above the composer
-cordis.patch.yml  Loader row
-locale/*.json     Plugin Manager title/description
-docs/DETAIL.md    Plugin detail page
-icon.svg          Icon
+index.js          Host 半边：子代理生命周期、摘要、/advisor 命令
+client.js         Client 半边：输入框上方面板
+cordis.patch.yml  插件行
+locale/*.json     插件管理里的名称/描述
+docs/DETAIL.md    插件详情页
+icon.svg          图标
 ```
 
-## Uninstall
+## 卸载
 
-Remove **Sidekick** in Plugin Manager, or `remove_bundle` target `dsh-advisor`. The package stores no persistent state; leftover observer sessions can be archived with their session.
+插件管理里移除 **副驾**，或 `remove_bundle` 目标 `dsh-advisor`；本包不写任何持久状态，会话里遗留的副驾子会话可以随会话一起归档。
 
-## License
+## 许可证
 
-[MIT](LICENSE). The icon is original artwork for this project.
+[MIT](LICENSE)。图标为本项目原创。

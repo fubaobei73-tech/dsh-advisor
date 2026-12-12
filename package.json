@@ -1,7 +1,7 @@
 {
   "name": "dsh-advisor",
   "version": "1.0.0",
-  "description": "Read-only observer subagent plus a dedicated sidekick panel for DeepSeek Harness: short, evidence-based answers about what the session is doing and what to do next.",
+  "description": "给 DeepSeek Harness 的只读观察副驾：独立子代理读会话摘要，几秒内回答“现在到哪了、有没有问题、下一步做什么”，不打断主任务、不占主会话 token。",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -36,7 +36,7 @@
     "docs",
     "icon.svg",
     "README.md",
-    "README.zh.md",
+    "README.en.md",
     "LICENSE"
   ],
   "dsh": {
