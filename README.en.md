@@ -4,15 +4,9 @@
 
 English · [中文](README.md)
 
-```
-Above the composer:  ◇ Sidekick   read-only observer      standing by      Ask  ⌃
-Expanded:            ┌────────────────────────────────────────────────────────┐
-                     │ What's happening   What's next   Any problems   Big picture │
-                     │ You:    where is it stuck?                              │
-                     │ Advisor: build is red — type-check failed at …          │
-                     │          — Sidekick · 2.4s · 812 tok                    │
-                     └────────────────────────────────────────────────────────┘
-```
+![The Sidekick panel sits above the message composer; expanding it shows four quick actions and a free-form input](docs/panel.png)
+
+*The panel is docked above the composer: four quick actions, a free-form input, and the sidekick's state right in the header.*
 
 ---
 
