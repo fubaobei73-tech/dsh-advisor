@@ -1,0 +1,18 @@
+# Dependencies (the bundle itself has none)
+node_modules/
+pnpm-lock.yaml
+
+# Local plugin-manager and editor artifacts
+.plugin-manager/
+*.log
+*.bak-*
+*.orig
+*.rej
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local runtime output
+advisor-report.log

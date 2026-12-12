@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Sidekick",
+    "description": "Read-only observer for this session. On first use it starts a separate subagent whose only tool is a machine-built digest of the session — goal, recent turns, tool calls, errors, todos, touched files and token usage — with every other tool removed. Open the Sidekick panel in the composer dock above the message input, or the subagent catalog in the session header, for short answers about what is happening, what comes next, any problems and the big picture. It cannot read or write files, run commands or message the main agent, never injects anything into the conversation, and costs the main conversation no model tokens. It is advisory only and sees only the bounded digest, so detail outside that window can be missed; its answers are billed to its own subagent usage, and it starts on first use, not automatically.",
+    "detail": "docs/DETAIL.md"
+  }
+}
