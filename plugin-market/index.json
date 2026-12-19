@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "title": { "en": "DSH Sidekick index", "zh": "DSH 副驾索引" },
+  "description": {
+    "en": "Plugins from fubaobei73-tech, starting with Sidekick: a read-only observer subagent for DeepSeek Harness.",
+    "zh": "fubaobei73-tech 的 DSH 插件索引，首个条目是「副驾」：给 DeepSeek Harness 的只读观察子代理。"
+  },
+  "metadata": {
+    "categories": {
+      "observer": { "title": { "en": "Observer & review", "zh": "观察与评审" } }
+    },
+    "labels": {
+      "read-only": { "title": { "en": "Read-only", "zh": "只读" } },
+      "subagent": { "title": { "en": "Subagent", "zh": "子代理" } },
+      "panel": { "title": { "en": "Dedicated panel", "zh": "独立面板" } }
+    },
+    "sortKeys": {
+      "github_stars": { "title": { "en": "GitHub stars", "zh": "GitHub Star" }, "order": "desc" }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-advisor",
+      "title": { "en": "Sidekick", "zh": "副驾" },
+      "description": {
+        "en": "Read-only observer subagent plus a dedicated panel above the composer. It reads a bounded digest of the session and answers in seconds: where the work stands, what looks wrong, what to do next. It never joins the task and costs the main conversation 0 tokens.",
+        "zh": "只读观察子代理 + 输入框上方的独立面板。它读一份有界的会话摘要，几秒内回答：现在到哪了、哪里有问题、下一步做什么。不参与主任务，主会话 0 token。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNpZGVraWNrIj4NCiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIuNyAtMC41KSI+DQogICAgPGNpcmNsZSBjeD0iMjguOSIgY3k9IjExLjMiIHI9IjIuNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNEE4Q0EwIiBzdHJva2Utd2lkdGg9IjEuNzUiLz4NCiAgICA8Y2lyY2xlIGN4PSIyOC4zIiBjeT0iMTEuNiIgcj0iMSIgZmlsbD0iIzRBOENBMCIvPg0KICAgIDxwYXRoIGZpbGw9IiM0QThDQTAiIGQ9Ik0xMS45IDI5QzExLjUgMjUuOSAxMC45IDIzLjUgMTAuMSAyMS4zQzkuMiAxOC44IDkgMTUuOCA5LjcgMTMuMkMxMC41IDEwIDEzLjIgOC42IDE2LjIgOC42QzE5IDguNiAyMC45IDEwLjMgMjEuOCAxM0MyMS43IDEzLjcgMjEuNCAxNC4zIDIyLjEgMTUuMUMyMi44IDE1LjggMjMuNiAxNi4xIDIzLjYgMTYuNkMyMy42IDE2LjkgMjMgMTcgMjIuOCAxNy4xNUMyMy4yIDE3Ljc1IDIzLjEgMTguMyAyMi43IDE4Ljg1QzIyLjMgMTkuNiAyMi41IDIwLjEgMjIgMjAuN0MyMS40IDIxLjUgMjAuNSAyMi4yIDE5LjQgMjIuOEMxOC41IDIzLjUgMTcuOSAyNC42IDE3LjU1IDI1LjlMMTcuNTUgMjguNEMxNS43IDI5LjYgMTMuNyAyOS42IDExLjkgMjguNFoiLz4NCiAgPC9nPg0KPC9zdmc+DQo=",
+      "author": "几曾识干戈",
+      "homepage": "https://github.com/fubaobei73-tech/dsh-advisor#readme",
+      "repository": { "url": "https://github.com/fubaobei73-tech/dsh-advisor" },
+      "metadata": {
+        "category": "observer",
+        "labels": ["read-only", "subagent", "panel"],
+        "sortKeys": { "github_stars": 1 }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1797048885,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/fubaobei73-tech/dsh-advisor",
+            "commit": "4504ad289400de1e807e3828d02f4c3560383ecd"
+          }
+        }
+      ]
+    }
+  ]
+}
