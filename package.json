@@ -1,16 +1,16 @@
 {
-  "name": "dsh-advisor",
-  "version": "1.0.0",
+  "name": "dsh-sidekick",
+  "version": "1.1.0",
   "description": "Read-only observer subagent plus a panel above the composer for DeepSeek Harness: short, evidence-based answers about what the session is doing and what to do next — without touching the main conversation.",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/fubaobei73-tech/dsh-advisor.git"
+    "url": "git+https://github.com/fubaobei73-tech/dsh-sidekick.git"
   },
-  "homepage": "https://github.com/fubaobei73-tech/dsh-advisor#readme",
+  "homepage": "https://github.com/fubaobei73-tech/dsh-sidekick#readme",
   "bugs": {
-    "url": "https://github.com/fubaobei73-tech/dsh-advisor/issues"
+    "url": "https://github.com/fubaobei73-tech/dsh-sidekick/issues"
   },
   "keywords": [
     "dsh",
@@ -18,9 +18,9 @@
     "plugin",
     "bundle",
     "subagent",
-    "advisor",
     "sidekick",
-    "observer"
+    "observer",
+    "read-only"
   ],
   "exports": {
     ".": "./index.js",

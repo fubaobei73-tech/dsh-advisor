@@ -20,7 +20,7 @@
   },
   "plugins": [
     {
-      "name": "dsh-advisor",
+      "name": "dsh-sidekick",
       "title": { "en": "Sidekick", "zh": "副驾" },
       "description": {
         "en": "Read-only observer subagent plus a dedicated panel above the composer. It reads a bounded digest of the session and answers in seconds: where the work stands, what looks wrong, what to do next. It never joins the task and costs the main conversation 0 tokens.",
@@ -28,8 +28,8 @@
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNpZGVraWNrIj4NCiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIuNyAtMC41KSI+DQogICAgPGNpcmNsZSBjeD0iMjguOSIgY3k9IjExLjMiIHI9IjIuNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNEE4Q0EwIiBzdHJva2Utd2lkdGg9IjEuNzUiLz4NCiAgICA8Y2lyY2xlIGN4PSIyOC4zIiBjeT0iMTEuNiIgcj0iMSIgZmlsbD0iIzRBOENBMCIvPg0KICAgIDxwYXRoIGZpbGw9IiM0QThDQTAiIGQ9Ik0xMS45IDI5QzExLjUgMjUuOSAxMC45IDIzLjUgMTAuMSAyMS4zQzkuMiAxOC44IDkgMTUuOCA5LjcgMTMuMkMxMC41IDEwIDEzLjIgOC42IDE2LjIgOC42QzE5IDguNiAyMC45IDEwLjMgMjEuOCAxM0MyMS43IDEzLjcgMjEuNCAxNC4zIDIyLjEgMTUuMUMyMi44IDE1LjggMjMuNiAxNi4xIDIzLjYgMTYuNkMyMy42IDE2LjkgMjMgMTcgMjIuOCAxNy4xNUMyMy4yIDE3Ljc1IDIzLjEgMTguMyAyMi43IDE4Ljg1QzIyLjMgMTkuNiAyMi41IDIwLjEgMjIgMjAuN0MyMS40IDIxLjUgMjAuNSAyMi4yIDE5LjQgMjIuOEMxOC41IDIzLjUgMTcuOSAyNC42IDE3LjU1IDI1LjlMMTcuNTUgMjguNEMxNS43IDI5LjYgMTMuNyAyOS42IDExLjkgMjguNFoiLz4NCiAgPC9nPg0KPC9zdmc+DQo=",
       "author": "几曾识干戈",
-      "homepage": "https://github.com/fubaobei73-tech/dsh-advisor#readme",
-      "repository": { "url": "https://github.com/fubaobei73-tech/dsh-advisor" },
+      "homepage": "https://github.com/fubaobei73-tech/dsh-sidekick#readme",
+      "repository": { "url": "https://github.com/fubaobei73-tech/dsh-sidekick" },
       "metadata": {
         "category": "observer",
         "labels": ["read-only", "subagent", "panel"],
@@ -41,7 +41,7 @@
           "publishTimestamp": 1797048885,
           "source": {
             "type": "git",
-            "url": "https://github.com/fubaobei73-tech/dsh-advisor",
+            "url": "https://github.com/fubaobei73-tech/dsh-sidekick",
             "commit": "2ec8a3c18281665dedcffa3b354096b0857dbb55"
           }
         }

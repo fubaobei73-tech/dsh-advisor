@@ -1,7 +1,7 @@
-# dsh-advisor
+# dsh-sidekick
 
-[![release](https://img.shields.io/github/v/release/fubaobei73-tech/dsh-advisor?label=release)](https://github.com/fubaobei73-tech/dsh-advisor/releases)
-[![license](https://img.shields.io/github/license/fubaobei73-tech/dsh-advisor?label=license)](LICENSE)
+[![release](https://img.shields.io/github/v/release/fubaobei73-tech/dsh-sidekick?label=release)](https://github.com/fubaobei73-tech/dsh-sidekick/releases)
+[![license](https://img.shields.io/github/license/fubaobei73-tech/dsh-sidekick?label=license)](LICENSE)
 [![topic: dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-4A8CA0)](https://github.com/topics/dsh-plugin)
 
 **A read-only observer for your DSH session.** It runs a separate subagent that watches the main session and answers, in seconds and with evidence: where the work stands, whether something looks wrong, and what to do next — without joining the work, interrupting it, or spending the main conversation's tokens.
@@ -18,12 +18,12 @@ English · [中文](README.zh.md)
 
 Midway through a long task, the three questions that matter most are: **where are we, is this direction sound, and what should happen next.** Asking the main agent pollutes its context and interrupts its flow; reading the tool calls yourself is slow.
 
-dsh-advisor splits that off: a separate subagent reads one **machine-built digest** of the session, answers briefly, and goes back to sleep. The main conversation is untouched.
+dsh-sidekick splits that off: a separate subagent reads one **machine-built digest** of the session, answers briefly, and goes back to sleep. The main conversation is untouched.
 
 ## Features
 
 - **Zero interference.** The subagent is started with `delivery: 'caller'`, so its completion notice never reaches the main session. It never injects context, never touches the prompt, and costs the main conversation **0 model tokens**.
-- **Read-only by construction.** Every tool is removed from the child; the single remaining tool, `advisor_brief`, returns the digest. A tool guard backstops it, so it cannot read or write files, run commands, message the main agent, or delegate further.
+- **Read-only by construction.** Every tool is removed from the child; the single remaining tool, `sidekick_brief`, returns the digest. A tool guard backstops it, so it cannot read or write files, run commands, message the main agent, or delegate further.
 - **Fast and cheap.** The digest is bounded (goal, recent turns, tool calls, failures, todos, touched files, usage), and the answer contract is "one verdict line + at most three bullets". Typical round trip: a few seconds.
 - **Two ways in.** A Sidekick panel above the composer (quick actions + free-form questions), and the session header's built-in subagent catalog, where the same observer opens as its own conversation.
 - **Cost is visible.** Every answer ends with `— Sidekick · 2.4s · 812 tok`.
@@ -39,7 +39,7 @@ dsh-advisor splits that off: a separate subagent reads one **machine-built diges
 **Through the Discover tab (custom plugin index)**
 
 1. Open **Settings → Plugins → Discover**, choose **Add index source**, and enter:
-   `https://cdn.jsdelivr.net/gh/fubaobei73-tech/dsh-advisor@main/plugin-market/index.json`
+   `https://cdn.jsdelivr.net/gh/fubaobei73-tech/dsh-sidekick@main/plugin-market/index.json`
 2. Pick **Sidekick** and install.
 
 **Through Plugin Manager (manual)**
@@ -64,11 +64,11 @@ From a session that has the `plugin_manager` tool, pass this repository's absolu
 
 | Command | Effect |
 |---|---|
-| `/advisor <question>` | Ask the sidekick (empty = status + next step) |
-| `/advisor ask <question>` | Same, explicitly marked as a question so it can never be parsed as a subcommand |
-| `/advisor status` | Report whether the observer is running |
-| `/advisor reset` | Drop the current observer; the next question starts a fresh one |
-| `/advisor stop` | Close it and release the subagent slot |
+| `/sidekick <question>` | Ask the sidekick (empty = status + next step) |
+| `/sidekick ask <question>` | Same, explicitly marked as a question so it can never be parsed as a subcommand |
+| `/sidekick status` | Report whether the observer is running |
+| `/sidekick reset` | Drop the current observer; the next question starts a fresh one |
+| `/sidekick stop` | Close it and release the subagent slot |
 
 ### The subagent catalog
 
@@ -76,11 +76,11 @@ The same observer appears in the session header's subagent count. Open it there 
 
 ## Configuration
 
-Override the `advisor` row's `config` in your profile's `cordis.patch.yml` (user-layer config survives upgrades):
+Override the `sidekick` row's `config` in your profile's `cordis.patch.yml` (user-layer config survives upgrades):
 
 ```yaml
-- id: advisor
-  name: dsh-advisor
+- id: sidekick
+  name: dsh-sidekick
   config:
     model: deepseek-chat        # optional: use a cheaper model
     reasoningEffort: low
@@ -98,13 +98,13 @@ Override the `advisor` row's `config` in your profile's `cordis.patch.yml` (user
 
 ```
 ┌─ main session (yours) ─────────────────────────────────────┐
-│  /advisor ask …            ← Client panel or command        │
+│  /sidekick ask …            ← Client panel or command        │
 │         │                                                   │
 │         ▼  commands.execute (Remote; no model message)      │
 │  Host half: ensure observer → send question → await turn/end│
 │         │                                                   │
 │         ├──► observer child session (read-only)             │
-│         │      · tools: advisor_brief only                  │
+│         │      · tools: sidekick_brief only                  │
 │         │      · prompt: role + answer contract             │
 │         │      · reads: bounded digest of the main session  │
 │         │      ◄── one verdict + ≤3 bullets                 │
@@ -115,14 +115,14 @@ Override the `advisor` row's `config` in your profile's `cordis.patch.yml` (user
 
 - **Host half** (`index.js`): on first use it creates the child with `subagents.startActivation` and `delivery: 'caller'` (no completion notice back); in its `agent/created` listener it installs — on that agent only — the role prompt section, the single tool, the tool restriction, and the guard. Later questions continue the same durable child session via `followup`, or a cold `sendMessage` resume. Answers are captured from the child's `session/event` stream at `turn/end`.
 - **Client half** (`client.js`): a hand-written browser bundle with no build step. It registers into `conversation.input.dock`, calls the Host through `ctx.remote.commands.execute()`, and splits the returned text into body and metadata footer. All copy comes from a registered locale namespace, with a navigator-language fallback.
-- **The digest** (`advisor_brief`): deterministic code that folds the main session log into a bounded text: goal, latest user/assistant messages, recent tool calls and failures, the todo list, touched files, repeated identical calls (possible loop), the last turn's end reason, and token usage.
+- **The digest** (`sidekick_brief`): deterministic code that folds the main session log into a bounded text: goal, latest user/assistant messages, recent tool calls and failures, the todo list, touched files, repeated identical calls (possible loop), the last turn's end reason, and token usage.
 
 The main session log gains only **log-only** records that never enter model context: `command/run`/`command/done` for the command, and `subagent/catalog` for the observer.
 
 ## Limitations
 
 - Each question costs roughly 5–15k tokens on the observer's own usage (the first one is highest, because the child inherits the main session's system prompt).
-- It sees only the bounded digest, not the full transcript, so detail outside that window can be missed. It is an advisor, not a debugger.
+- It sees only the bounded digest, not the full transcript, so detail outside that window can be missed. It is an sidekick, not a debugger.
 - It is advisory only: it cannot act for you.
 - It starts on first use, not automatically for every session.
 - It needs the in-process subagent backend and the Web GUI; a headless CLI-only deployment has no panel.
@@ -135,7 +135,7 @@ The main session log gains only **log-only** records that never enter model cont
 - Syntax check: `node --check index.js` and `node --check client.js`.
 
 ```
-index.js          Host half: observer lifecycle, digest, /advisor command
+index.js          Host half: observer lifecycle, digest, /sidekick command
 client.js         Client half: the panel above the composer
 cordis.patch.yml  Loader row
 locale/*.json     Plugin Manager title/description
@@ -145,7 +145,7 @@ icon.svg          Icon
 
 ## Uninstall
 
-Remove **Sidekick** in Plugin Manager, or `remove_bundle` target `dsh-advisor`. The package stores no persistent state; leftover observer sessions can be archived with their session.
+Remove **Sidekick** in Plugin Manager, or `remove_bundle` target `dsh-sidekick`. The package stores no persistent state; leftover observer sessions can be archived with their session.
 
 ## License
 

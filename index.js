@@ -1,12 +1,12 @@
 /**
- * dsh-advisor — Host half.
+ * dsh-sidekick — Host half.
  *
  * Starts one read-only observer subagent ("sidekick") per main session, on first use, and
- * answers questions about that session through a `/advisor` slash command. The child agent:
+ * answers questions about that session through a `/sidekick` slash command. The child agent:
  *
  * - is a managed, continuable local subagent created with `delivery: 'caller'`, so no completion
  *   notice is ever delivered into the main session and the main conversation spends zero tokens;
- * - receives exactly one tool, `advisor_brief`, which returns a bounded, machine-built digest of
+ * - receives exactly one tool, `sidekick_brief`, which returns a bounded, machine-built digest of
  *   the main session log (goal, recent turns, tool calls, failures, todos, touched files, usage);
  * - has every global tool denied and a hard guard installed, so it cannot read or write files,
  *   run commands, spawn anything, or message the main agent;
@@ -19,14 +19,14 @@
 
 import { randomUUID } from 'node:crypto'
 
-export const name = 'advisor'
+export const name = 'sidekick'
 export const inject = ['commands', 'subagents', 'agents', 'tools']
 
 /**
  * Name of the single tool installed into the observer child. A shared constant keeps the tool
  * registration, the restriction guard, and the prompt section aligned.
  */
-const BRIEF_TOOL = 'advisor_brief'
+const BRIEF_TOOL = 'sidekick_brief'
 
 /** Reserved command verbs; anything else after the command name is treated as a question. */
 const VERB_STATUS = 'status'
@@ -54,7 +54,7 @@ const DEFAULTS = {
   recentActions: 14,
   /** How long to wait for the child's answer before returning an error. */
   answerTimeoutMs: 120000,
-  /** Extra tool names the child may keep, on top of `advisor_brief`. */
+  /** Extra tool names the child may keep, on top of `sidekick_brief`. */
   extraTools: [],
 }
 
@@ -622,17 +622,17 @@ export function apply(ctx, rawConfig) {
       const keep = new Set([BRIEF_TOOL, ...settings.extraTools])
       try {
         disposers.push(agent.ctx.systemPrompt.section({
-          name: 'advisor:role',
+          name: 'sidekick:role',
           order: 1000,
           text: rolePrompt(settings),
         }))
       } catch (error) {
-        ctx.logger?.warn?.(`advisor: could not install the observer prompt section: ${errorText(error)}`)
+        ctx.logger?.warn?.(`sidekick: could not install the observer prompt section: ${errorText(error)}`)
       }
       try {
         disposers.push(agent.ctx.tools.register(briefTool))
       } catch (error) {
-        ctx.logger?.warn?.(`advisor: could not register ${BRIEF_TOOL}: ${errorText(error)}`)
+        ctx.logger?.warn?.(`sidekick: could not register ${BRIEF_TOOL}: ${errorText(error)}`)
       }
       try {
         const deny = ctx.tools.definitions()
@@ -640,7 +640,7 @@ export function apply(ctx, rawConfig) {
           .filter((toolName) => typeof toolName === 'string' && !keep.has(toolName))
         if (deny.length > 0) disposers.push(agent.ctx.tools.restrict({ deny }))
       } catch (error) {
-        ctx.logger?.warn?.(`advisor: could not restrict the observer tool set: ${errorText(error)}`)
+        ctx.logger?.warn?.(`sidekick: could not restrict the observer tool set: ${errorText(error)}`)
       }
       try {
         disposers.push(agent.ctx.tools.guard((execution) => (
@@ -649,7 +649,7 @@ export function apply(ctx, rawConfig) {
             : { reason: `The sidekick is read-only: only ${BRIEF_TOOL} is available in this agent.` }
         )))
       } catch (error) {
-        ctx.logger?.warn?.(`advisor: could not install the observer tool guard: ${errorText(error)}`)
+        ctx.logger?.warn?.(`sidekick: could not install the observer tool guard: ${errorText(error)}`)
       }
       return () => {
         for (const dispose of disposers.reverse()) {
@@ -670,7 +670,7 @@ export function apply(ctx, rawConfig) {
     try {
       composeChild(agent, parentId)
     } catch (error) {
-      ctx.logger?.warn?.(`advisor: observer composition failed: ${errorText(error)}`)
+      ctx.logger?.warn?.(`sidekick: observer composition failed: ${errorText(error)}`)
     }
   })
 
@@ -735,7 +735,7 @@ export function apply(ctx, rawConfig) {
     // Agent names are permanent within one creator's catalog, and a reset starts a second
     // observer, so a fixed name collides on the second attempt. Try the friendly name first,
     // then a unique one, then let the manager assign `agent-N`.
-    const names = ['advisor', `advisor-${randomUUID().slice(0, 4)}`, undefined]
+    const names = ['sidekick', `sidekick-${randomUUID().slice(0, 4)}`, undefined]
     let activation
     let lastError
     for (const name of names) {
@@ -966,7 +966,7 @@ export function apply(ctx, rawConfig) {
         outcome = await continueChild(parentAgent, existing, question, signal)
       } catch (error) {
         if (error?.resumeFailure !== true) throw error
-        ctx.logger?.warn?.(`advisor: ${errorText(error)}`)
+        ctx.logger?.warn?.(`sidekick: ${errorText(error)}`)
         await dropChild(parentAgent.id)
       }
     }
@@ -1008,7 +1008,7 @@ export function apply(ctx, rawConfig) {
   }
 
   /**
-   * The `/advisor` command handler.
+   * The `/sidekick` command handler.
    * @param {object} invocation - `{ agent, rawInput, signal, attachments }`.
    * @returns {Promise<object>} a normalized command result.
    */
@@ -1042,14 +1042,14 @@ export function apply(ctx, rawConfig) {
         : question
       return await ask(invocation, finalQuestion)
     } catch (error) {
-      ctx.logger?.warn?.(`advisor: ${errorText(error)}`)
+      ctx.logger?.warn?.(`sidekick: ${errorText(error)}`)
       return { kind: 'error', text: `副驾暂时不可用：${errorText(error)}` }
     }
   }
 
   ctx.effect(() => {
     const disposeCommand = ctx.commands.register({
-      name: 'advisor',
+      name: 'sidekick',
       description: 'Ask the read-only sidekick about this session: progress, problems, and next steps. Answering costs no tokens in this conversation.',
       input: { hint: '[问题]（留空=现状与下一步）| status | reset | stop' },
       handler,
@@ -1061,15 +1061,15 @@ export function apply(ctx, rawConfig) {
         // Registry teardown order is not guaranteed during profile unload.
       }
     }
-  }, 'advisor: /advisor command')
+  }, 'sidekick: /sidekick command')
 
   ctx.effect(() => () => {
     try {
-      lifecycle.abort(new Error('advisor plugin unloaded'))
+      lifecycle.abort(new Error('sidekick plugin unloaded'))
     } catch {
       // Older runtimes reject an AbortSignal reason; aborting still matters.
       lifecycle.abort()
     }
     for (const parentId of [...children.keys()]) void dropChild(parentId)
-  }, 'advisor: dispose observer children')
+  }, 'sidekick: dispose observer children')
 }

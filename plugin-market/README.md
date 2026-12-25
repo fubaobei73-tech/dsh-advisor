@@ -1,7 +1,7 @@
 # DSH plugin index for Sidekick
 
 This directory holds a [DSH plugin index](https://github.com/deepseek-ai/deepseek-harness/blob/main/docs/user/guide/plugin-market.md)
-with one entry: **dsh-advisor (Sidekick / 副驾)**.
+with one entry: **dsh-sidekick (Sidekick / 副驾)**.
 
 ## Add it in DSH
 
@@ -10,13 +10,13 @@ with one entry: **dsh-advisor (Sidekick / 副驾)**.
 2. Choose **Add index source** and paste:
 
    ```
-   https://cdn.jsdelivr.net/gh/fubaobei73-tech/dsh-advisor@main/plugin-market/index.json
+   https://cdn.jsdelivr.net/gh/fubaobei73-tech/dsh-sidekick@main/plugin-market/index.json
    ```
 
    A direct GitHub URL works too, when `raw.githubusercontent.com` is reachable:
 
    ```
-   https://raw.githubusercontent.com/fubaobei73-tech/dsh-advisor/main/plugin-market/index.json
+   https://raw.githubusercontent.com/fubaobei73-tech/dsh-sidekick/main/plugin-market/index.json
    ```
 3. Pick **Sidekick** and install.
 
